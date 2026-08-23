@@ -17,10 +17,29 @@ depends_on = None
 
 
 membership_role = postgresql.ENUM(
-    "OWNER", "ADMIN", "MANAGER", "AGENT", "ANALYST", "VIEWER", name="membership_role"
+    "OWNER",
+    "ADMIN",
+    "MANAGER",
+    "AGENT",
+    "ANALYST",
+    "VIEWER",
+    name="membership_role",
+    create_type=False,
 )
-ticket_status = postgresql.ENUM("OPEN", "PENDING", "RESOLVED", "CLOSED", name="ticket_status")
-feedback_action = postgresql.ENUM("ACCEPTED", "CORRECTED", name="feedback_action")
+ticket_status = postgresql.ENUM(
+    "OPEN",
+    "PENDING",
+    "RESOLVED",
+    "CLOSED",
+    name="ticket_status",
+    create_type=False,
+)
+feedback_action = postgresql.ENUM(
+    "ACCEPTED",
+    "CORRECTED",
+    name="feedback_action",
+    create_type=False,
+)
 
 
 def upgrade() -> None:
