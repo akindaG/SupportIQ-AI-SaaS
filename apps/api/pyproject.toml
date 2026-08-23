@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
   "alembic>=1.16,<2",
   "asyncpg>=0.30,<0.31",
+  "email-validator>=2.2,<3",
   "fastapi>=0.116,<0.117",
   "pydantic-settings>=2.10,<3",
   "sqlalchemy[asyncio]>=2.0.43,<2.1",

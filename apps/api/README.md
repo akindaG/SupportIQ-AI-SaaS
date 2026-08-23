@@ -10,7 +10,7 @@ From the repository root:
 docker compose up --build
 ```
 
-API documentation is available at `http://localhost:8000/docs`.
+The API container automatically applies Alembic migrations before starting. API documentation is available at `http://localhost:8000/docs`.
 
 ## Development bootstrap
 
@@ -31,3 +31,12 @@ curl http://localhost:8000/v1/tickets \
 ```
 
 Production configuration rejects `SUPPORTIQ_AUTH_MODE=development`. The development header flow will be replaced by the OIDC/JWT adapter before production access is enabled.
+
+## Migrations
+
+Run migrations manually when developing outside Docker:
+
+```bash
+cd apps/api
+alembic upgrade head
+```
