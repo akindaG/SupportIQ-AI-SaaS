@@ -1,0 +1,35 @@
+name: SupportIQ SaaS CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "phase-1/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install API dependencies
+        run: pip install -e './apps/api[dev]'
+
+      - name: Compile API
+        run: python -m compileall apps/api/app
+
+      - name: Lint API
+        run: ruff check apps/api
+
+      - name: Run API tests
+        run: pytest apps/api/tests -q
