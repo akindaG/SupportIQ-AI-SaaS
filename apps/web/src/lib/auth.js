@@ -14,6 +14,9 @@ export function getUserManager() {
       post_logout_redirect_uri: config.oidc.postLogoutRedirectUri,
       response_type: "code",
       scope: config.oidc.scope,
+      automaticSilentRenew: true,
+      monitorSession: true,
+      loadUserInfo: true,
       userStore: new WebStorageStateStore({ store: window.localStorage }),
     })
   }
@@ -31,6 +34,14 @@ export async function finishOidcCallbackIfNeeded() {
 
 export async function getAccessToken() {
   if (config.authMode !== "oidc") return null
-  const user = await getUserManager().getUser()
-  return user && !user.expired ? user.access_token : null
+  const manager = getUserManager()
+  let user = await manager.getUser()
+  if (!user || user.expired) {
+    try {
+      user = await manager.signinSilent()
+    } catch {
+      return null
+    }
+  }
+  return user?.access_token || null
 }
