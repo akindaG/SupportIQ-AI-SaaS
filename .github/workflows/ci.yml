@@ -30,33 +30,43 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-
       - name: Install API dependencies
         run: pip install -e './apps/api[dev]'
-
       - name: Compile API and migrations
         run: python -m compileall apps/api/app apps/api/alembic
-
       - name: Lint API
         run: ruff check apps/api
-
       - name: Apply database migrations
         run: alembic -c apps/api/alembic.ini upgrade head
-
       - name: Verify reversible migrations
         run: |
           alembic -c apps/api/alembic.ini downgrade base
           alembic -c apps/api/alembic.ini upgrade head
-
       - name: Run API tests
         run: pytest apps/api/tests -q
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package.json
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: npm install --no-audit --no-fund
+      - name: Build web application
+        working-directory: apps/web
+        run: npm run build
