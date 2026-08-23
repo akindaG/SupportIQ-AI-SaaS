@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import text
@@ -15,7 +15,7 @@ async def liveness() -> dict[str, str]:
     return {
         "status": "ok",
         "service": "supportiq-api",
-        "time": datetime.now(timezone.utc).isoformat(),
+        "time": datetime.now(UTC).isoformat(),
     }
 
 
