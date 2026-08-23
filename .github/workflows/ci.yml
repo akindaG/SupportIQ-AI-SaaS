@@ -1,0 +1,62 @@
+name: SupportIQ SaaS CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "phase-1/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-quality:
+    runs-on: ubuntu-latest
+    env:
+      SUPPORTIQ_ENVIRONMENT: test
+      SUPPORTIQ_AUTH_MODE: development
+      SUPPORTIQ_DATABASE_URL: postgresql+asyncpg://supportiq:supportiq@localhost:5432/supportiq
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: supportiq
+          POSTGRES_USER: supportiq
+          POSTGRES_PASSWORD: supportiq
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supportiq -d supportiq"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install API dependencies
+        run: pip install -e './apps/api[dev]'
+
+      - name: Compile API and migrations
+        run: python -m compileall apps/api/app apps/api/alembic
+
+      - name: Lint API
+        run: ruff check apps/api
+
+      - name: Apply database migrations
+        run: alembic -c apps/api/alembic.ini upgrade head
+
+      - name: Verify reversible migrations
+        run: |
+          alembic -c apps/api/alembic.ini downgrade base
+          alembic -c apps/api/alembic.ini upgrade head
+
+      - name: Run API tests
+        run: pytest apps/api/tests -q

@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: supportiq
+      POSTGRES_USER: supportiq
+      POSTGRES_PASSWORD: supportiq
+    ports:
+      - "5432:5432"
+    volumes:
+      - supportiq-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supportiq -d supportiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - supportiq-redis:/data
+
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      SUPPORTIQ_ENVIRONMENT: development
+      SUPPORTIQ_AUTH_MODE: development
+      SUPPORTIQ_DATABASE_URL: postgresql+asyncpg://supportiq:supportiq@postgres:5432/supportiq
+      SUPPORTIQ_REDIS_URL: redis://redis:6379/0
+      SUPPORTIQ_CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  supportiq-postgres:
+  supportiq-redis:
